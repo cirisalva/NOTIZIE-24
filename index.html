@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#b00020">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Notizie Italia">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="icon" href="icon-192.png">
+  <title>Notizie Italia</title>
+  <style>
+    :root{--bg:#f6f7f9;--card:#fff;--text:#171717;--muted:#666;--red:#b00020;--line:#e5e5e5}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+    header{position:sticky;top:0;z-index:5;background:var(--red);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;box-shadow:0 2px 12px #0002}
+    h1{font-size:22px;margin:0}
+    .sub{font-size:13px;opacity:.9;margin-top:3px}
+    main{padding:14px;max-width:900px;margin:auto}
+    .search{display:flex;gap:8px;margin-bottom:12px}
+    input{flex:1;padding:13px;border:1px solid var(--line);border-radius:12px;font-size:16px;background:#fff}
+    button,.btn{border:0;border-radius:12px;padding:12px 14px;font-size:15px;font-weight:700;cursor:pointer}
+    .primary{background:var(--red);color:#fff}
+    .cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:14px}
+    .cats button{background:#fff;border:1px solid var(--line);text-align:left}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+    .sources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    .source{display:block;text-decoration:none;color:var(--text);padding:13px;border:1px solid var(--line);border-radius:12px;background:#fff;font-weight:700}
+    .note{font-size:13px;color:var(--muted);line-height:1.45}
+    footer{padding:10px 14px calc(18px + env(safe-area-inset-bottom));color:var(--muted);font-size:12px;text-align:center}
+    @media(min-width:700px){.cats{grid-template-columns:repeat(4,1fr)}.sources{grid-template-columns:repeat(3,1fr)}}
+  </style>
+</head>
+<body>
+<header>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+    <div>
+      <h1>📰 Notizie Italia</h1>
+      <div class="sub">Italia, mondo, sport, economia, tecnologia e spettacolo</div>
+    </div>
+    <div style="text-align:right;min-width:112px">
+      <div id="clock" style="font-size:18px;font-weight:800">--:--:--</div>
+      <div id="dateNow" class="sub">--/--/----</div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="search">
+    <input id="q" placeholder="Cerca una notizia..." autocomplete="off">
+    <button class="primary" id="searchBtn">Cerca</button>
+  </div>
+
+  <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center">
+    <button class="primary" id="refreshBtn">🔄 Aggiorna</button>
+    <span id="refreshStatus" class="note">Ultimo aggiornamento: --:--</span>
+  </div>
+
+  <div class="cats">
+    <button data-q="Italia">🇮🇹 Italia</button>
+    <button data-q="Mondo">🌍 Mondo</button>
+    <button data-q="Sport">⚽ Sport</button>
+    <button data-q="Economia">💶 Economia</button>
+    <button data-q="Tecnologia">💻 Tecnologia</button>
+    <button data-q="Spettacolo">🎬 Spettacolo</button>
+    <button data-q="Meteo Italia">🌦️ Meteo</button>
+    <button data-q="Ultime notizie Italia">⚡ Ultim'ora</button>
+  </div>
+
+  <div class="card">
+    <strong>Fonti rapide</strong>
+    <div class="sources" style="margin-top:10px">
+      <a class="source" href="https://www.ansa.it/">ANSA</a>
+      <a class="source" href="https://www.rainews.it/">RaiNews</a>
+      <a class="source" href="https://tg24.sky.it/">Sky TG24</a>
+      <a class="source" href="https://www.repubblica.it/">Repubblica</a>
+      <a class="source" href="https://www.corriere.it/">Corriere</a>
+      <a class="source" href="https://www.ilsole24ore.com/">Il Sole 24 Ore</a>
+    </div>
+  </div>
+
+
+  <div class="card">
+    <strong>🔔 Notifiche</strong>
+    <p class="note">Attiva le notifiche dell'app e prova subito un avviso. Per gli avvisi automatici di ultim'ora anche ad app chiusa collegheremo poi il servizio push.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <button class="primary" id="enableNotify">🔔 Attiva notifiche</button>
+      <button id="testNotify">🧪 Prova notifica</button>
+    </div>
+    <div id="notifyStatus" class="note" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <strong>Come funziona</strong>
+    <p class="note">Tocca una categoria o cerca un argomento. L'app apre Google News con le notizie più recenti relative alla ricerca. Su iPhone e Android puoi aggiungerla alla schermata Home e usarla come un'app.</p>
+  </div>
+</main>
+
+<footer>Notizie Italia • PWA per iOS e Android</footer>
+
+<script>
+  function openNews(q){
+    const url='https://news.google.com/search?q='+encodeURIComponent(q)+'&hl=it&gl=IT&ceid=IT:it';
+    location.href=url;
+  }
+  document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>openNews(b.dataset.q));
+  document.getElementById('searchBtn').onclick=()=>{
+    const q=document.getElementById('q').value.trim();
+    if(q) openNews(q);
+  };
+  document.getElementById('q').addEventListener('keydown',e=>{
+    if(e.key==='Enter') document.getElementById('searchBtn').click();
+  });
+
+  function updateClock(){
+    const now=new Date();
+    document.getElementById('clock').textContent=
+      now.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    document.getElementById('dateNow').textContent=
+      now.toLocaleDateString('it-IT',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'});
+  }
+
+  function markRefresh(){
+    const now=new Date();
+    document.getElementById('refreshStatus').textContent=
+      'Ultimo aggiornamento: '+now.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+  }
+
+  document.getElementById('refreshBtn').onclick=async()=>{
+    const btn=document.getElementById('refreshBtn');
+    btn.disabled=true;
+    btn.textContent='⏳ Aggiorno...';
+
+    try{
+      if('caches' in window){
+        const names=await caches.keys();
+        await Promise.all(names.map(name=>caches.delete(name)));
+      }
+
+      const reg=await navigator.serviceWorker?.getRegistration();
+      if(reg) await reg.update();
+
+      markRefresh();
+
+      setTimeout(()=>{
+        location.reload();
+      },250);
+    }catch(e){
+      document.getElementById('refreshStatus').textContent='Errore aggiornamento';
+      btn.disabled=false;
+      btn.textContent='🔄 Aggiorna';
+    }
+  };
+
+  updateClock();
+  markRefresh();
+  setInterval(updateClock,1000);
+  let swReg=null;
+
+  async function ensureSW(){
+    if(!('serviceWorker' in navigator)) return null;
+    if(swReg) return swReg;
+    swReg = await navigator.serviceWorker.register('./sw.js?v=3');
+    await navigator.serviceWorker.ready;
+    return swReg;
+  }
+
+  async function enableNotifications(){
+    const status=document.getElementById('notifyStatus');
+    if(!('Notification' in window)){
+      status.textContent='Questo dispositivo/browser non supporta le notifiche web.';
+      return;
+    }
+    try{
+      const permission=await Notification.requestPermission();
+      if(permission==='granted'){
+        await ensureSW();
+        status.textContent='Notifiche attivate ✅';
+      }else if(permission==='denied'){
+        status.textContent='Notifiche bloccate nelle impostazioni del browser.';
+      }else{
+        status.textContent='Autorizzazione non concessa.';
+      }
+    }catch(e){
+      status.textContent='Errore: '+e.message;
+    }
+  }
+
+  async function testNotification(){
+    const status=document.getElementById('notifyStatus');
+    if(!('Notification' in window)){
+      status.textContent='Notifiche non supportate.';
+      return;
+    }
+    if(Notification.permission!=='granted'){
+      await enableNotifications();
+      if(Notification.permission!=='granted') return;
+    }
+    try{
+      const reg=await ensureSW();
+      await reg.showNotification('📰 Notizie Italia',{
+        body:"Notifiche attive. Qui riceverai gli avvisi importanti.",
+        icon:'./icon-192.png',
+        badge:'./icon-192.png',
+        tag:'notizie-italia-test',
+        data:{url:'./'}
+      });
+      status.textContent='Notifica di prova inviata ✅';
+    }catch(e){
+      status.textContent='Errore notifica: '+e.message;
+    }
+  }
+
+  document.getElementById('enableNotify').onclick=enableNotifications;
+  document.getElementById('testNotify').onclick=testNotification;
+
+  ensureSW().catch(()=>{});
+</script>
+</body>
+</html>
